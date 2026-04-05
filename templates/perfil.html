@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Meu Perfil - Curso de Redes{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="perfil-container">
+        <!-- Cabeçalho do Perfil -->
+        <div class="perfil-header card">
+            <div class="perfil-avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            
+            <div class="perfil-info">
+                <h1>{{ usuario.nome }}</h1>
+                <p><i class="fas fa-envelope"></i> {{ usuario.email }}</p>
+                <p><i class="fas fa-calendar-alt"></i> Membro desde: {{ usuario.data_cadastro }}</p>
+            </div>
+        </div>
+
+        <!-- Cards de Estatísticas Detalhadas -->
+        <div class="stats-detalhadas">
+            <h2><i class="fas fa-chart-bar"></i> Estatísticas de Desempenho</h2>
+            
+            <div class="stats-grid-detalhado">
+                <div class="stat-card-detalhado">
+                    <div class="stat-icon-detalhado">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="stat-content-detalhado">
+                        <h3>Progresso</h3>
+                        <div class="stat-number">{{ usuario.progresso_total }}%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ usuario.progresso_total }}%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card-detalhado">
+                    <div class="stat-icon-detalhado">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-content-detalhado">
+                        <h3>Média Geral</h3>
+                        <div class="stat-number">{{ usuario.pontuacao_geral }}%</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-detalhado">
+                    <div class="stat-icon-detalhado">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content-detalhado">
+                        <h3>Módulos Completos</h3>
+                        <div class="stat-number">{{ stats.modulos_quiz_concluidos }}/{{ stats.total_modulos }}</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-detalhado">
+                    <div class="stat-icon-detalhado">
+                        <i class="fas fa-pencil-alt"></i>
+                    </div>
+                    <div class="stat-content-detalhado">
+                        <h3>Total de Tentativas</h3>
+                        <div class="stat-number">{{ stats.total_tentativas }}</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-detalhado">
+                    <div class="stat-icon-detalhado">
+                        <i class="fas fa-medal"></i>
+                    </div>
+                    <div class="stat-content-detalhado">
+                        <h3>Melhor Pontuação</h3>
+                        <div class="stat-number">{{ stats.melhor_pontuacao }}%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Histórico de Atividades -->
+        <div class="historico-section card">
+            <h2><i class="fas fa-history"></i> Histórico de Quizzes</h2>
+            
+            {% if historico %}
+                <div class="historico-lista">
+                    <table class="historico-tabela">
+                        <thead>
+                            <tr>
+                                <th>Módulo</th>
+                                <th>Pontuação</th>
+                                <th>Tentativas</th>
+                                <th>Data de Conclusão</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in historico %}
+                                <tr>
+                                    <td>{{ item.modulo_titulo }}</td>
+                                    <td>
+                                        <span class="badge-pontuacao {% if item.pontuacao_quiz >= 70 %}aprovado{% else %}reprovado{% endif %}">
+                                            {{ item.pontuacao_quiz }}%
+                                        </span>
+                                    </td>
+                                    <td>{{ item.tentativas_quiz }}</td>
+                                    <td>{{ item.data_conclusao }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="alert alert-info">Você ainda não realizou nenhum quiz. Comece a estudar!</p>
+            {% endif %}
+        </div>
+
+        <!-- Conquistas -->
+        <div class="conquistas-section card">
+            <h2><i class="fas fa-trophy"></i> Conquistas</h2>
+            
+            <div class="conquistas-grid">
+                <div class="conquista-item {% if stats.modulos_quiz_concluidos >= 1 %}desbloqueado{% endif %}">
+                    <div class="conquista-icon">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <div class="conquista-info">
+                        <h3>Primeiros Passos</h3>
+                        <p>Complete o primeiro módulo</p>
+                    </div>
+                </div>
+
+                <div class="conquista-item {% if stats.modulos_quiz_concluidos >= 3 %}desbloqueado{% endif %}">
+                    <div class="conquista-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <div class="conquista-info">
+                        <h3>Aprendiz Dedicado</h3>
+                        <p>Complete 3 módulos</p>
+                    </div>
+                </div>
+
+                <div class="conquista-item {% if stats.modulos_quiz_concluidos >= 5 %}desbloqueado{% endif %}">
+                    <div class="conquista-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="conquista-info">
+                        <h3>Mestre em Redes</h3>
+                        <p>Complete todos os módulos</p>
+                    </div>
+                </div>
+
+                <div class="conquista-item {% if stats.melhor_pontuacao == 100 %}desbloqueado{% endif %}">
+                    <div class="conquista-icon">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <div class="conquista-info">
+                        <h3>Nota Máxima</h3>
+                        <p>Acerte 100% em um quiz</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

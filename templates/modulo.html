@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+
+{% block title %}{{ modulo.titulo }} - Curso de Redes{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Estilos específicos para o módulo */
+    .conteudo-redes {
+        line-height: 1.8;
+    }
+    .conteudo-redes h2 {
+        color: var(--primary-color);
+        border-bottom: 2px solid rgba(122, 31, 162, 0.2);
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+    }
+    .conteudo-redes h3 {
+        color: var(--dark-color);
+        margin-top: 25px;
+    }
+    .destaque {
+        background: #faf7fd;
+        border-left: 4px solid var(--primary-color);
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+    }
+    table th {
+        background: var(--primary-color);
+        color: white;
+        padding: 12px;
+    }
+    table td {
+        padding: 10px;
+        border: 1px solid #ddd;
+    }
+    .opcao {
+        display: block;
+        margin: 10px 0;
+        padding: 10px;
+        background: #f5f5f5;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    .opcao:hover {
+        background: #e8e8e8;
+    }
+    .opcao input[type="radio"] {
+        margin-right: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Cabeçalho do Módulo -->
+    <div class="modulo-header-detalhe">
+        <div class="modulo-header-left">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-small">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </a>
+            <h1><i class="fas fa-book"></i> {{ modulo.titulo }}</h1>
+        </div>
+        <div class="modulo-header-right">
+            <span class="badge"><i class="fas fa-clock"></i> {{ modulo.duracao_estimada }}</span>
+            <span class="badge"><i class="fas fa-signal"></i> {{ modulo.dificuldade }}</span>
+        </div>
+    </div>
+
+    <!-- Abas de navegação -->
+    <div class="modulo-tabs">
+        <button class="tab-btn active" onclick="mostrarAba('conteudo', this)">
+            <i class="fas fa-file-alt"></i> Conteúdo
+        </button>
+        <button class="tab-btn" onclick="mostrarAba('video', this)">
+            <i class="fas fa-video"></i> Vídeo Aula
+        </button>
+        <button class="tab-btn" onclick="mostrarAba('quiz', this)">
+            <i class="fas fa-question-circle"></i> Quiz
+        </button>
+        {% if simulacao %}
+        <button class="tab-btn" onclick="mostrarAba('simulacao', this)">
+            <i class="fas fa-gamepad"></i> Simulação
+        </button>
+        {% endif %}
+        <button class="tab-btn" onclick="mostrarAba('anotacoes', this)">
+            <i class="fas fa-pen"></i> Anotações
+        </button>
+    </div>
+
+    <!-- Aba: Conteúdo -->
+    <div id="aba-conteudo" class="tab-content active">
+        <div class="card">
+            <div class="conteudo-redes">
+                {{ modulo.conteudo_texto|safe }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Aba: Vídeo -->
+    <div id="aba-video" class="tab-content">
+        <div class="card">
+            <h2><i class="fas fa-video"></i> Vídeo Aula</h2>
+            
+            <div class="video-container">
+                {% if modulo.video_url and modulo.video_url.endswith('.mp4') %}
+                    <video controls style="width: 100%; border-radius: 12px;">
+                        <source src="{{ modulo.video_url }}" type="video/mp4">
+                        Seu navegador não suporta reprodução de vídeo.
+                    </video>
+                {% elif modulo.video_url %}
+                    <iframe src="{{ modulo.video_url }}{% if '?' in modulo.video_url %}&{% else %}?{% endif %}rel=0"
+                            title="Video aula do modulo {{ modulo.titulo }}"
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen>
+                    </iframe>
+                {% else %}
+                    <p class="alert alert-warning">Nenhum vídeo foi cadastrado para este módulo.</p>
+                {% endif %}
+            </div>
+            
+            <div class="video-actions">
+                <button onclick="marcarVideoAssistido()" class="btn btn-success">
+                    <i class="fas fa-check"></i> Marcar como assistido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aba: Quiz -->
+    <div id="aba-quiz" class="tab-content">
+        <div class="card">
+            <h2><i class="fas fa-question-circle"></i> Quiz do Módulo</h2>
+            <p>Teste seus conhecimentos respondendo as questões abaixo. É necessário acertar pelo menos 70% para concluir o módulo.</p>
+            
+            {% if quizzes %}
+                <form method="POST" action="{{ url_for('enviar_quiz', modulo_id=modulo.id) }}" class="quiz-form">
+                    {% for questao in quizzes %}
+                        <div class="questao-item">
+                            <h3>{{ loop.index }}. {{ questao.pergunta }}</h3>
+                            
+                            <div class="opcoes">
+                                <label class="opcao">
+                                    <input type="radio" name="questao_{{ questao.id }}" value="A" required>
+                                    <span>A) {{ questao.opcao_a }}</span>
+                                </label>
+                                
+                                <label class="opcao">
+                                    <input type="radio" name="questao_{{ questao.id }}" value="B" required>
+                                    <span>B) {{ questao.opcao_b }}</span>
+                                </label>
+                                
+                                <label class="opcao">
+                                    <input type="radio" name="questao_{{ questao.id }}" value="C" required>
+                                    <span>C) {{ questao.opcao_c }}</span>
+                                </label>
+                                
+                                <label class="opcao">
+                                    <input type="radio" name="questao_{{ questao.id }}" value="D" required>
+                                    <span>D) {{ questao.opcao_d }}</span>
+                                </label>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <i class="fas fa-check-circle"></i> Corrigir Quiz
+                    </button>
+                </form>
+            {% else %}
+                <p class="alert alert-warning">Nenhuma questão disponível para este módulo.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Aba: Simulação -->
+    {% if simulacao %}
+    <div id="aba-simulacao" class="tab-content">
+        <div class="card">
+            <h2><i class="fas fa-gamepad"></i> {{ simulacao.titulo }}</h2>
+            <p>{{ simulacao.descricao }}</p>
+            
+            <div id="simulacao-container" class="simulacao-container">
+                <!-- Conteúdo da simulação será carregado via JavaScript -->
+            </div>
+            
+            <div class="simulacao-actions">
+                <button onclick="iniciarSimulacao()" class="btn btn-primary">
+                    <i class="fas fa-play"></i> Iniciar Simulação
+                </button>
+                <button onclick="concluirSimulacao()" class="btn btn-success" style="display: none;" id="btn-concluir-simulacao">
+                    <i class="fas fa-check"></i> Marcar como concluída
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Aba: Anotações -->
+    <div id="aba-anotacoes" class="tab-content">
+        <div class="card">
+            <h2><i class="fas fa-pen"></i> Minhas Anotações</h2>
+            
+            <div class="anotacoes-form">
+                <textarea id="anotacao-texto" placeholder="Digite suas anotações sobre este módulo..." rows="4"></textarea>
+                <button onclick="salvarAnotacao()" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Salvar Anotação
+                </button>
+            </div>
+            
+            <div id="anotacoes-lista" class="anotacoes-lista">
+                <!-- Anotações serão carregadas aqui -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Variáveis globais
+    let videoAssistido = false;
+    let simulacaoConcluida = false;
+    const moduloId = {{ modulo.id }};
+    const simulacaoTipo = "{{ simulacao.tipo if simulacao else '' }}";
+    const simulacaoConfig = {{ simulacao.configuracao|tojson if simulacao else 'null' }};
+
+    // Função para alternar entre abas
+    function mostrarAba(aba, botao) {
+        // Esconde todas as abas
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        // Mostra a aba selecionada
+        document.getElementById(`aba-${aba}`).classList.add('active');
+        if (botao) {
+            botao.classList.add('active');
+        }
+        
+        // Carrega conteúdo específico da aba
+        if (aba === 'simulacao') {
+            carregarSimulacao();
+        } else if (aba === 'anotacoes') {
+            carregarAnotacoes();
+        }
+    }
+
+    // Função para marcar vídeo como assistido
+    function marcarVideoAssistido() {
+        videoAssistido = true;
+        alert('Vídeo marcado como assistido! Continue para o quiz.');
+    }
+
+    // Funções para simulação
+    function carregarSimulacao() {
+        const container = document.getElementById('simulacao-container');
+        
+        if (simulacaoTipo === 'protocolo') {
+            carregarSimulacaoProtocolo(container);
+        } else if (simulacaoTipo === 'topologia') {
+            carregarSimulacaoTopologia(container);
+        }
+    }
+
+    function carregarSimulacaoProtocolo(container) {
+        let html = '<div class="simulacao-protocolo">';
+        
+        if (simulacaoConfig && simulacaoConfig.cenarios) {
+            html += '<h3>Escolha um cenário para simular:</h3>';
+            html += '<select id="select-cenario" class="form-control">';
+            
+            simulacaoConfig.cenarios.forEach((cenario, index) => {
+                html += `<option value="${index}">${cenario.nome}</option>`;
+            });
+            
+            html += '</select>';
+            
+            html += '<button onclick="executarSimulacaoProtocolo()" class="btn btn-primary mt-3">';
+            html += '<i class="fas fa-play"></i> Executar Simulação';
+            html += '</button>';
+            
+            html += '<div id="simulacao-resultado" class="simulacao-resultado mt-3"></div>';
+        }
+        
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function executarSimulacaoProtocolo() {
+        const select = document.getElementById('select-cenario');
+        const index = select.value;
+        const cenario = simulacaoConfig.cenarios[index];
+        
+        const resultado = document.getElementById('simulacao-resultado');
+        resultado.innerHTML = '<h4>Simulando: ' + cenario.nome + '</h4>';
+        
+        resultado.innerHTML += '<div class="simulacao-passos">';
+        
+        cenario.passos.forEach((passo, i) => {
+            setTimeout(() => {
+                resultado.innerHTML += `<p class="passo">${i+1}. ${passo}</p>`;
+                resultado.scrollTop = resultado.scrollHeight;
+            }, i * 1500);
+        });
+        
+        setTimeout(() => {
+            resultado.innerHTML += '<p class="passo concluido"><i class="fas fa-check-circle"></i> Simulação concluída!</p>';
+            document.getElementById('btn-concluir-simulacao').style.display = 'inline-block';
+        }, cenario.passos.length * 1500);
+        
+        resultado.innerHTML += '</div>';
+    }
+
+    function carregarSimulacaoTopologia(container) {
+        let html = '<div class="simulacao-topologia">';
+        html += '<h3>Construtor de Topologias</h3>';
+        html += '<p>Arraste os dispositivos para criar sua topologia:</p>';
+        
+        if (simulacaoConfig && simulacaoConfig.dispositivos) {
+            html += '<div class="dispositivos-disponiveis">';
+            simulacaoConfig.dispositivos.forEach(disp => {
+                html += `<div class="dispositivo" draggable="true" ondragstart="drag(event)" id="disp-${disp}">`;
+                html += `<i class="fas fa-server"></i> ${disp}`;
+                html += '</div>';
+            });
+            html += '</div>';
+            
+            html += '<div class="area-topologia" ondrop="drop(event)" ondragover="allowDrop(event)">';
+            html += '<p class="placeholder">Arraste os dispositivos para cá</p>';
+            html += '</div>';
+        }
+        
+        html += '</div>';
+        container.innerHTML = html;
+        
+        // Adiciona estilos para drag and drop
+        const style = document.createElement('style');
+        style.textContent = `
+            .dispositivo {
+                display: inline-block;
+                padding: 10px;
+                margin: 5px;
+                background: var(--primary-color);
+                color: white;
+                border-radius: 5px;
+                cursor: move;
+            }
+            .area-topologia {
+                min-height: 300px;
+                border: 2px dashed rgba(122, 31, 162, 0.45);
+                margin-top: 20px;
+                padding: 20px;
+                background: #f9f9f9;
+            }
+            .placeholder {
+                color: #999;
+                text-align: center;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    // Funções para drag and drop
+    function allowDrop(ev) {
+        ev.preventDefault();
+    }
+
+    function drag(ev) {
+        ev.dataTransfer.setData("text", ev.target.id);
+    }
+
+    function drop(ev) {
+        ev.preventDefault();
+        const data = ev.dataTransfer.getData("text");
+        const elemento = document.getElementById(data);
+        const clone = elemento.cloneNode(true);
+        clone.id = data + '-' + Date.now();
+        clone.style.cursor = 'default';
+        clone.draggable = false;
+        ev.target.appendChild(clone);
+        
+        document.getElementById('btn-concluir-simulacao').style.display = 'inline-block';
+    }
+
+    function iniciarSimulacao() {
+        document.getElementById('btn-concluir-simulacao').style.display = 'none';
+        carregarSimulacao();
+    }
+
+    async function concluirSimulacao() {
+        try {
+            const response = await fetch(`/modulo/${moduloId}/simulacao/{{ simulacao.id }}/concluir`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (response.ok) {
+                alert('Simulação concluída com sucesso!');
+                window.location.href = "{{ url_for('dashboard') }}";
+            }
+        } catch (error) {
+            alert('Erro ao concluir simulação.');
+        }
+    }
+
+    // Funções para anotações
+    async function salvarAnotacao() {
+        const texto = document.getElementById('anotacao-texto').value;
+        
+        if (!texto.trim()) {
+            alert('Digite uma anotação antes de salvar.');
+            return;
+        }
+        
+        try {
+            const response = await fetch('/api/anotacoes', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    modulo_id: moduloId,
+                    texto: texto
+                })
+            });
+            
+            if (response.ok) {
+                document.getElementById('anotacao-texto').value = '';
+                carregarAnotacoes();
+            }
+        } catch (error) {
+            alert('Erro ao salvar anotação.');
+        }
+    }
+
+    async function carregarAnotacoes() {
+        try {
+            const response = await fetch(`/api/anotacoes/${moduloId}`);
+            const anotacoes = await response.json();
+            
+            const lista = document.getElementById('anotacoes-lista');
+            
+            if (anotacoes.length === 0) {
+                lista.innerHTML = '<p class="alert alert-info">Nenhuma anotação ainda. Comece a fazer suas anotações!</p>';
+            } else {
+                let html = '<h3>Anotações anteriores:</h3>';
+                
+                anotacoes.forEach(anotacao => {
+                    html += `
+                        <div class="anotacao-item">
+                            <p>${anotacao.texto}</p>
+                            <small>${anotacao.data_criacao}</small>
+                        </div>
+                    `;
+                });
+                
+                lista.innerHTML = html;
+            }
+        } catch (error) {
+            console.error('Erro ao carregar anotações:', error);
+        }
+    }
+</script>
+{% endblock %}

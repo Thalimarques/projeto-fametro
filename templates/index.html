@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Página Inicial - Curso de Redes{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Banner Principal -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-eyebrow">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Formação técnica em fundamentos de redes</span>
+            </div>
+            <h1>Capacitação em Redes de Computadores com abordagem acadêmica e prática</h1>
+            <p class="hero-subtitle">Ambiente de estudo com videoaulas, atividades avaliativas, simulações guiadas e acompanhamento de desempenho.</p>
+            
+            {% if not session.usuario_id %}
+                <div class="hero-buttons">
+                    <a href="{{ url_for('cadastro') }}" class="btn btn-large btn-primary">
+                        <i class="fas fa-user-plus"></i> Realizar cadastro
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-large btn-secondary">
+                        <i class="fas fa-arrow-right-to-bracket"></i> Acessar plataforma
+                    </a>
+                </div>
+            {% else %}
+                <div class="hero-buttons">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-large btn-primary">
+                        <i class="fas fa-chart-column"></i> Acessar dashboard
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+        <div class="hero-panel">
+            <div class="hero-panel-header">
+                <i class="fas fa-sitemap"></i>
+                <span>Estrutura do curso</span>
+            </div>
+            <div class="hero-metrics">
+                <div class="hero-metric">
+                    <strong>5</strong>
+                    <span>Módulos temáticos</span>
+                </div>
+                <div class="hero-metric">
+                    <strong>40h</strong>
+                    <span>Carga estimada</span>
+                </div>
+                <div class="hero-metric">
+                    <strong>70%</strong>
+                    <span>Aproveitamento mínimo</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recursos do Curso -->
+    <section class="recursos">
+        <div class="section-heading">
+            <span>Recursos acadêmicos</span>
+            <h2>Componentes da plataforma de ensino</h2>
+        </div>
+        
+        <div class="recursos-grid">
+            <div class="recurso-card">
+                <div class="recurso-icon">
+                    <i class="fas fa-video"></i>
+                </div>
+                <h3>Videoaulas orientadas</h3>
+                <p>Conteúdo selecionado por tema, com foco em conceitos fundamentais, terminologia técnica e aplicação prática.</p>
+            </div>
+
+            <div class="recurso-card">
+                <div class="recurso-icon">
+                    <i class="fas fa-diagram-project"></i>
+                </div>
+                <h3>Simulações guiadas</h3>
+                <p>Atividades para visualizar topologias, fluxos de protocolos e situações comuns do contexto de redes.</p>
+            </div>
+
+            <div class="recurso-card">
+                <div class="recurso-icon">
+                    <i class="fas fa-list-check"></i>
+                </div>
+                <h3>Avaliação formativa</h3>
+                <p>Questionários com correção imediata para consolidar conteúdos e acompanhar o desenvolvimento do aluno.</p>
+            </div>
+
+            <div class="recurso-card">
+                <div class="recurso-icon">
+                    <i class="fas fa-award"></i>
+                </div>
+                <h3>Certificação</h3>
+                <p>Emissão de certificado ao concluir os módulos previstos com o desempenho mínimo estabelecido.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Conteúdo do Curso -->
+    <section class="conteudo-curso">
+        <div class="section-heading">
+            <span>Matriz de conteúdos</span>
+            <h2>Unidades de estudo do curso</h2>
+        </div>
+        
+        <div class="modulos-lista">
+            <div class="modulo-item-destaque">
+                <div class="modulo-numero"><i class="fas fa-ethernet"></i></div>
+                <div class="modulo-info">
+                    <h3>Introdução às Redes de Computadores</h3>
+                    <p>Conceitos fundamentais, história, tipos de redes e componentes básicos.</p>
+                </div>
+            </div>
+
+            <div class="modulo-item-destaque">
+                <div class="modulo-numero"><i class="fas fa-layer-group"></i></div>
+                <div class="modulo-info">
+                    <h3>Modelo OSI e TCP/IP</h3>
+                    <p>As 7 camadas do modelo OSI, arquitetura TCP/IP e encapsulamento de dados.</p>
+                </div>
+            </div>
+
+            <div class="modulo-item-destaque">
+                <div class="modulo-numero"><i class="fas fa-network-wired"></i></div>
+                <div class="modulo-info">
+                    <h3>Endereçamento IP e Sub-redes</h3>
+                    <p>IPv4, IPv6, máscaras de sub-rede, classes de IP e cálculo de sub-redes.</p>
+                </div>
+            </div>
+
+            <div class="modulo-item-destaque">
+                <div class="modulo-numero"><i class="fas fa-server"></i></div>
+                <div class="modulo-info">
+                    <h3>Protocolos de Rede</h3>
+                    <p>HTTP, DNS, DHCP, FTP, SSH e outros protocolos essenciais.</p>
+                </div>
+            </div>
+
+            <div class="modulo-item-destaque">
+                <div class="modulo-numero"><i class="fas fa-bezier-curve"></i></div>
+                <div class="modulo-info">
+                    <h3>Topologias de Rede</h3>
+                    <p>Estrela, barramento, anel, malha e topologias híbridas.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sobre o Projeto -->
+    <section class="sobre-projeto">
+        <div class="section-heading section-heading-left">
+            <span>Sobre a iniciativa</span>
+            <h2>Projeto educacional aplicado ao ensino técnico</h2>
+        </div>
+        
+        <div class="sobre-content">
+            <p>Este curso foi desenvolvido como parte do projeto "APOIO ESCOLAR PARA TI" do Cemetro - Colégio Técnico Da Fametro Tefé, sob orientação do Prof. Jhorlen Souza Bianor.</p>
+            
+            <p>O objetivo é oferecer uma plataforma interativa e acessível para alunos do curso técnico em Informática compreenderem os fundamentos de redes de computadores de forma prática e dinâmica.</p>
+            
+            <div class="autora">
+                <i class="fas fa-id-badge"></i>
+                <strong>Autora:</strong> Thaliandra Marques Gomes - 2419283
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

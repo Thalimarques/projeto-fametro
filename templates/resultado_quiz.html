@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Resultado do Quiz - Curso de Redes{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="resultado-quiz-container">
+        <div class="card">
+            <div class="resultado-header {% if resultado.pontuacao >= 70 %}aprovado{% else %}reprovado{% endif %}">
+                <h1>
+                    {% if resultado.pontuacao >= 70 %}
+                        <i class="fas fa-trophy"></i> Parabéns!
+                    {% else %}
+                        <i class="fas fa-times-circle"></i> Que pena!
+                    {% endif %}
+                </h1>
+                
+                <div class="pontuacao-grande">
+                    {{ resultado.pontuacao }}%
+                </div>
+                
+                <p>
+                    Você acertou <strong>{{ resultado.acertos }}</strong> de 
+                    <strong>{{ resultado.total }}</strong> questões.
+                </p>
+                
+                {% if resultado.pontuacao >= 70 %}
+                    <p class="mensagem-sucesso">
+                        <i class="fas fa-check-circle"></i>
+                        Você foi aprovado no quiz! Pode prosseguir para o próximo módulo.
+                    </p>
+                {% else %}
+                    <p class="mensagem-atencao">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Você precisa de 70% para concluir o módulo. Estude mais e tente novamente!
+                    </p>
+                {% endif %}
+            </div>
+            
+            <div class="resultado-detalhes">
+                <h2><i class="fas fa-clipboard-list"></i> Detalhes das Questões</h2>
+                
+                {% for questao in resultado.questoes %}
+                    <div class="questao-detalhe {% if questao.correta %}correta{% else %}incorreta{% endif %}">
+                        <h3>{{ loop.index }}. {{ questao.pergunta }}</h3>
+                        
+                        <p>
+                            <strong>Sua resposta:</strong> 
+                            {% if questao.resposta_usuario %}
+                                {{ questao.resposta_usuario }}
+                            {% else %}
+                                Não respondida
+                            {% endif %}
+                            
+                            {% if questao.correta %}
+                                <span class="badge-correta"><i class="fas fa-check"></i> Correta</span>
+                            {% else %}
+                                <span class="badge-incorreta"><i class="fas fa-times"></i> Incorreta</span>
+                            {% endif %}
+                        </p>
+                        
+                        <p><strong>Resposta correta:</strong> {{ questao.resposta_correta }}</p>
+                        
+                        {% if questao.explicacao %}
+                            <div class="explicacao">
+                                <strong><i class="fas fa-info-circle"></i> Explicação:</strong>
+                                <p>{{ questao.explicacao }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <div class="resultado-actions">
+                <a href="{{ url_for('ver_modulo', modulo_id=resultado.modulo_id) }}" class="btn btn-primary">
+                    <i class="fas fa-redo"></i> Tentar Novamente
+                </a>
+                
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-tachometer-alt"></i> Voltar ao Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

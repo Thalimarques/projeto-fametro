@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}{{ simulacao.titulo }} - Curso de Redes{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="simulacao-fullscreen">
+        <!-- Cabeçalho da Simulação -->
+        <div class="simulacao-header">
+            <div class="simulacao-header-left">
+                <a href="{{ url_for('ver_modulo', modulo_id=modulo_id) }}" class="btn btn-secondary btn-small">
+                    <i class="fas fa-arrow-left"></i> Voltar ao Módulo
+                </a>
+                <h1><i class="fas fa-gamepad"></i> {{ simulacao.titulo }}</h1>
+            </div>
+            
+            <div class="simulacao-status">
+                <span class="badge">{{ simulacao.tipo|title }}</span>
+            </div>
+        </div>
+        
+        <!-- Descrição da Simulação -->
+        <div class="simulacao-descricao card">
+            <p>{{ simulacao.descricao }}</p>
+        </div>
+        
+        <!-- Área da Simulação -->
+        <div class="simulacao-area card">
+            {% if simulacao.tipo == 'protocolo' %}
+                <!-- Simulação de Protocolos -->
+                <div class="simulacao-protocolo">
+                    <h3>Escolha um protocolo para simular:</h3>
+                    
+                    <div class="protocolo-selector">
+                        {% for protocolo in simulacao.configuracao.protocolos %}
+                            <button class="btn protocolo-btn" onclick="selecionarProtocolo('{{ protocolo }}')">
+                                {{ protocolo }}
+                            </button>
+                        {% endfor %}
+                    </div>
+                    
+                    <div id="protocolo-animacao" class="protocolo-animacao">
+                        <p class="placeholder">Selecione um protocolo para visualizar o funcionamento</p>
+                    </div>
+                </div>
+                
+            {% elif simulacao.tipo == 'topologia' %}
+                <!-- Simulação de Topologias -->
+                <div class="simulacao-topologia">
+                    <div class="topologia-controls">
+                        <h3>Dispositivos Disponíveis:</h3>
+                        <div class="dispositivos-lista">
+                            {% for dispositivo in simulacao.configuracao.dispositivos %}
+                                <div class="dispositivo-item" draggable="true" ondragstart="dragDispositivo(event, '{{ dispositivo }}')">
+                                    <i class="fas fa-server"></i> {{ dispositivo }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="topologia-canvas" id="topologiaCanvas" 
+                         ondrop="dropDispositivo(event)" ondragover="allowDrop(event)">
+                        <p class="canvas-placeholder">Arraste os dispositivos para cá para criar sua topologia</p>
+                    </div>
+                    
+                    <div class="topologia-opcoes">
+                        <h3>Topologias Pré-definidas:</h3>
+                        <div class="topologias-predefinidas">
+                            {% for topo in simulacao.configuracao.topologias %}
+                                <button class="btn btn-small" onclick="carregarTopologia('{{ topo.nome }}')">
+                                    {{ topo.nome }}
+                                </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Ações da Simulação -->
+        <div class="simulacao-acoes">
+            <button onclick="reiniciarSimulacao()" class="btn btn-secondary">
+                <i class="fas fa-redo"></i> Reiniciar
+            </button>
+            
+            <button onclick="concluirSimulacao()" class="btn btn-success" id="btnConcluir">
+                <i class="fas fa-check-circle"></i> Concluir Simulação
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Variáveis globais
+    const moduloId = {{ modulo_id }};
+    const simulacaoId = {{ simulacao.id }};
+    const cenarios = {{ simulacao.configuracao.get('cenarios', [])|tojson }};
+    const topologias = {{ simulacao.configuracao.get('topologias', [])|tojson }};
+    let protocoloSelecionado = null;
+    let dispositivosColocados = [];
+
+    // Funções para simulação de protocolos
+    function selecionarProtocolo(protocolo) {
+        protocoloSelecionado = protocolo;
+        
+        const animacao = document.getElementById('protocolo-animacao');
+        animacao.innerHTML = '';
+        
+        // Busca o cenário correspondente na configuração
+        const cenario = cenarios.find(c => c.protocolo === protocolo);
+        
+        if (cenario) {
+            animacao.innerHTML = `<h4>Simulando: ${cenario.nome}</h4>`;
+            animacao.innerHTML += '<div class="passos-container">';
+            
+            cenario.passos.forEach((passo, index) => {
+                setTimeout(() => {
+                    animacao.innerHTML += `<p class="passo">${index+1}. ${passo}</p>`;
+                    animacao.scrollTop = animacao.scrollHeight;
+                }, index * 2000);
+            });
+            
+            setTimeout(() => {
+                animacao.innerHTML += '<p class="passo concluido"><i class="fas fa-check-circle"></i> Simulação concluída!</p>';
+                document.getElementById('btnConcluir').disabled = false;
+            }, cenario.passos.length * 2000);
+            
+            animacao.innerHTML += '</div>';
+        }
+    }
+
+    // Funções para drag and drop (topologia)
+    function allowDrop(ev) {
+        ev.preventDefault();
+    }
+
+    function dragDispositivo(ev, dispositivo) {
+        ev.dataTransfer.setData("text", dispositivo);
+    }
+
+    function dropDispositivo(ev) {
+        ev.preventDefault();
+        const dispositivo = ev.dataTransfer.getData("text");
+        
+        // Cria elemento visual
+        const canvas = document.getElementById('topologiaCanvas');
+        const novoDispositivo = document.createElement('div');
+        novoDispositivo.className = 'dispositivo-colocado';
+        novoDispositivo.innerHTML = `<i class="fas fa-server"></i> ${dispositivo}`;
+        novoDispositivo.style.position = 'absolute';
+        novoDispositivo.style.left = (ev.clientX - canvas.offsetLeft) + 'px';
+        novoDispositivo.style.top = (ev.clientY - canvas.offsetTop) + 'px';
+        
+        canvas.appendChild(novoDispositivo);
+        
+        // Remove placeholder se existir
+        const placeholder = canvas.querySelector('.canvas-placeholder');
+        if (placeholder) {
+            placeholder.remove();
+        }
+        
+        dispositivosColocados.push(dispositivo);
+    }
+
+    function carregarTopologia(nome) {
+        const canvas = document.getElementById('topologiaCanvas');
+        canvas.innerHTML = '';
+        
+        const topologia = topologias.find(t => t.nome === nome);
+        
+        if (topologia && topologia.exemplo) {
+            topologia.exemplo.forEach((disp, index) => {
+                const dispositivo = document.createElement('div');
+                dispositivo.className = 'dispositivo-colocado';
+                dispositivo.innerHTML = `<i class="fas fa-server"></i> ${disp}`;
+                dispositivo.style.position = 'absolute';
+                dispositivo.style.left = (50 + (index * 120)) + 'px';
+                dispositivo.style.top = '100px';
+                canvas.appendChild(dispositivo);
+            });
+        }
+        
+        document.getElementById('btnConcluir').disabled = false;
+    }
+
+    function reiniciarSimulacao() {
+        if ({{ simulacao.tipo|tojson }} === 'protocolo') {
+            document.getElementById('protocolo-animacao').innerHTML = 
+                '<p class="placeholder">Selecione um protocolo para visualizar o funcionamento</p>';
+            protocoloSelecionado = null;
+        } else {
+            document.getElementById('topologiaCanvas').innerHTML = 
+                '<p class="canvas-placeholder">Arraste os dispositivos para cá para criar sua topologia</p>';
+            dispositivosColocados = [];
+        }
+        
+        document.getElementById('btnConcluir').disabled = true;
+    }
+
+    async function concluirSimulacao() {
+        try {
+            const response = await fetch(`/modulo/${moduloId}/simulacao/${simulacaoId}/concluir`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (response.ok) {
+                alert('Simulação concluída com sucesso!');
+                window.location.href = `/modulo/${moduloId}`;
+            } else {
+                alert('Erro ao concluir simulação.');
+            }
+        } catch (error) {
+            alert('Erro ao concluir simulação.');
+        }
+    }
+
+    // Desabilita botão de concluir inicialmente
+    document.getElementById('btnConcluir').disabled = true;
+</script>
+{% endblock %}

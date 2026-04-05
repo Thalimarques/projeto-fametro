@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Cadastro - Curso de Redes{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <span class="section-tag"><i class="fas fa-user-graduate"></i> Novo cadastro</span>
+                <h1><i class="fas fa-user-plus"></i> Criar conta de acesso</h1>
+                <p>Cadastre-se para acompanhar os módulos, registrar desempenho e emitir o certificado ao final.</p>
+            </div>
+            
+            {% if erro %}
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i> {{ erro }}
+                </div>
+            {% endif %}
+            
+            <form method="POST" action="{{ url_for('cadastro') }}" class="auth-form">
+                <div class="form-group">
+                    <label for="nome">
+                        <i class="fas fa-user"></i> Nome Completo:
+                    </label>
+                    <input type="text" id="nome" name="nome" required 
+                           placeholder="Seu nome completo" value="{{ request.form.nome }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">
+                        <i class="fas fa-envelope"></i> E-mail:
+                    </label>
+                    <input type="email" id="email" name="email" required 
+                           placeholder="seu@email.com" value="{{ request.form.email }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="senha">
+                        <i class="fas fa-lock"></i> Senha:
+                    </label>
+                    <input type="password" id="senha" name="senha" required 
+                           placeholder="Mínimo 6 caracteres">
+                    <small class="form-text">A senha deve ter pelo menos 6 caracteres</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmar_senha">
+                        <i class="fas fa-lock"></i> Confirmar Senha:
+                    </label>
+                    <input type="password" id="confirmar_senha" name="confirmar_senha" required 
+                           placeholder="Digite a senha novamente">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-user-plus"></i> Cadastrar
+                </button>
+            </form>
+            
+            <div class="auth-links">
+                <p>Já tem uma conta? <a href="{{ url_for('login') }}">Faça login</a></p>
+                <p><small>Ao se cadastrar, você concorda com nossos Termos de Uso e Política de Privacidade.</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

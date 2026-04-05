@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Curso de Redes{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Cabeçalho do Dashboard -->
+    <div class="dashboard-header">
+        <div class="dashboard-title">
+            <span class="section-tag"><i class="fas fa-chart-pie"></i> Painel acadêmico</span>
+            <h1><i class="fas fa-tachometer-alt"></i> Acompanhamento do aluno</h1>
+        </div>
+        
+        <div class="usuario-info">
+            <p><strong>{{ usuario.nome }}</strong></p>
+            <p><i class="fas fa-envelope"></i> {{ usuario.email }}</p>
+        </div>
+    </div>
+
+    <!-- Cards de Estatísticas -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Progresso Total</h3>
+                <div class="stat-value">{{ usuario.progresso_total }}%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ usuario.progresso_total }}%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Pontuação Média</h3>
+                <div class="stat-value">{{ usuario.pontuacao_geral }}%</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Módulos Concluídos</h3>
+                <div class="stat-value">
+                    {% set concluidos = modulos|selectattr('quiz_concluido', 'equalto', 1)|selectattr('simulacao_concluida', 'equalto', 1)|list|length %}
+                    {{ concluidos }}/{{ modulos|length }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Módulos do Curso -->
+    <section class="modulos-section">
+        <div class="section-heading section-heading-left">
+            <span>Plano de estudos</span>
+            <h2><i class="fas fa-cubes"></i> Módulos do curso</h2>
+        </div>
+        
+        <div class="modulos-grid">
+            {% for modulo in modulos %}
+                <div class="modulo-card {% if modulo.quiz_concluido and modulo.simulacao_concluida %}concluido{% endif %}">
+                    <div class="modulo-header">
+                        <span class="modulo-ordem">Módulo {{ modulo.ordem }}</span>
+                        {% if modulo.quiz_concluido and modulo.simulacao_concluida %}
+                            <span class="modulo-status concluido"><i class="fas fa-check-circle"></i> Concluído</span>
+                        {% elif modulo.quiz_concluido %}
+                            <span class="modulo-status parcial"><i class="fas fa-half-alt"></i> Parcial</span>
+                        {% else %}
+                            <span class="modulo-status pendente"><i class="fas fa-clock"></i> Pendente</span>
+                        {% endif %}
+                    </div>
+                    
+                    <h3>{{ modulo.titulo }}</h3>
+                    <p class="modulo-descricao">{{ modulo.descricao }}</p>
+                    
+                    <div class="modulo-meta">
+                        <span><i class="fas fa-clock"></i> {{ modulo.duracao_estimada }}</span>
+                        <span><i class="fas fa-signal"></i> {{ modulo.dificuldade }}</span>
+                    </div>
+                    
+                    {% if modulo.pontuacao_quiz > 0 %}
+                        <div class="modulo-pontuacao">
+                            <span>Melhor pontuação: <strong>{{ modulo.pontuacao_quiz }}%</strong></span>
+                            <span>Tentativas: {{ modulo.tentativas_quiz }}</span>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="modulo-actions">
+                        <a href="{{ url_for('ver_modulo', modulo_id=modulo.id) }}" class="btn btn-primary">
+                            <i class="fas fa-play"></i> Acessar Módulo
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Certificado -->
+    {% if usuario.progresso_total == 100 %}
+        <section class="certificado-section">
+            <div class="certificado-card">
+                <i class="fas fa-trophy"></i>
+                <h3>Parabéns! Você concluiu todos os módulos!</h3>
+                <p>Seu certificado de conclusão está pronto para ser gerado.</p>
+                <a href="{{ url_for('certificado') }}" class="btn btn-success btn-large">
+                    <i class="fas fa-certificate"></i> Gerar Certificado
+                </a>
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

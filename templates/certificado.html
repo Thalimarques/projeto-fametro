@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificado de Conclusão - Curso de Redes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .certificado-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .certificado {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 24px 48px rgba(31, 18, 42, 0.12);
+            text-align: center;
+            position: relative;
+            border: 15px solid #f5effa;
+        }
+        
+        .certificado::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 2px solid #7a1fa2;
+            border-radius: 10px;
+            pointer-events: none;
+        }
+        
+        .certificado-logo {
+            font-size: 60px;
+            color: #7a1fa2;
+            margin-bottom: 20px;
+        }
+        
+        .certificado-titulo {
+            font-size: 36px;
+            color: #22152f;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #7a1fa2;
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+        
+        .certificado-subtitulo {
+            font-size: 20px;
+            color: #666;
+            margin: 20px 0;
+            font-style: italic;
+        }
+        
+        .certificado-nome {
+            font-size: 42px;
+            color: #7a1fa2;
+            margin: 30px 0;
+            font-family: 'Brush Script MT', cursive;
+            font-weight: bold;
+            border-bottom: 2px dashed #ccc;
+            border-top: 2px dashed #ccc;
+            padding: 20px 0;
+        }
+        
+        .certificado-curso {
+            font-size: 28px;
+            color: #333;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        
+        .certificado-texto {
+            font-size: 18px;
+            color: #555;
+            line-height: 1.8;
+            margin: 30px 0;
+        }
+        
+        .certificado-detalhes {
+            display: flex;
+            justify-content: space-around;
+            margin: 40px 0;
+            padding: 20px;
+            background: #faf7fd;
+            border-radius: 10px;
+            border: 1px solid #eee5f8;
+        }
+        
+        .certificado-detalhe-item {
+            text-align: center;
+        }
+        
+        .certificado-detalhe-item strong {
+            display: block;
+            font-size: 16px;
+            color: #7a1fa2;
+            margin-bottom: 5px;
+        }
+        
+        .certificado-detalhe-item span {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .certificado-assinaturas {
+            display: flex;
+            justify-content: space-around;
+            margin: 50px 0 30px;
+        }
+        
+        .assinatura {
+            text-align: center;
+            width: 200px;
+        }
+        
+        .linha-assinatura {
+            width: 100%;
+            height: 2px;
+            background: #333;
+            margin-bottom: 10px;
+        }
+        
+        .certificado-codigo {
+            font-size: 12px;
+            color: #999;
+            margin-top: 30px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        
+        .certificado-acoes {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #7a1fa2;
+            color: white;
+            text-decoration: none;
+            border-radius: 999px;
+            font-size: 16px;
+            transition: background 0.3s;
+            border: none;
+            cursor: pointer;
+            margin: 0 10px;
+        }
+        
+        .btn:hover {
+            background: #5d187d;
+        }
+        
+        .btn-secondary {
+            background: #ffffff;
+            color: #7a1fa2;
+            border: 1px solid #e6d7f3;
+        }
+        
+        .btn-secondary:hover {
+            background: #faf7fd;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .certificado {
+                box-shadow: none;
+                border: 15px solid #f5effa;
+            }
+            
+            .certificado-acoes {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="certificado-container">
+        <div class="certificado" id="certificado">
+            <div class="certificado-logo">
+                <i class="fas fa-network-wired"></i>
+            </div>
+            
+            <h1 class="certificado-titulo">Certificado de Conclusão</h1>
+            
+            <p class="certificado-subtitulo">Certificamos que</p>
+            
+            <div class="certificado-nome">
+                {{ certificado.nome }}
+            </div>
+            
+            <p class="certificado-texto">
+                concluiu com êxito o curso de
+            </p>
+            
+            <div class="certificado-curso">
+                {{ certificado.curso }}
+            </div>
+            
+            <p class="certificado-texto">
+                com carga horária total de <strong>{{ certificado.carga_horaria }}</strong>,<br>
+                demonstrando conhecimento teórico e prático em redes de computadores.
+            </p>
+            
+            <div class="certificado-detalhes">
+                <div class="certificado-detalhe-item">
+                    <strong>Data de Início</strong>
+                    <span>{{ certificado.data_inicio }}</span>
+                </div>
+                
+                <div class="certificado-detalhe-item">
+                    <strong>Data de Conclusão</strong>
+                    <span>{{ certificado.data_conclusao }}</span>
+                </div>
+                
+                <div class="certificado-detalhe-item">
+                    <strong>Aproveitamento</strong>
+                    <span>Mínimo 70%</span>
+                </div>
+            </div>
+            
+            <div class="certificado-assinaturas">
+                <div class="assinatura">
+                    <div class="linha-assinatura"></div>
+                    <p><strong>Thaliandra Marques Gomes</strong><br>Autora do Projeto</p>
+                </div>
+                
+                <div class="assinatura">
+                    <div class="linha-assinatura"></div>
+                    <p><strong>Prof. Jhorlen Souza Bianor</strong><br>Orientador</p>
+                </div>
+            </div>
+            
+            <div class="certificado-codigo">
+                Código de Autenticação: {{ certificado.codigo }}<br>
+                Cemetro – Colégio Técnico Da Fametro Tefé - 2026
+            </div>
+        </div>
+        
+        <div class="certificado-acoes">
+            <button onclick="window.print()" class="btn">
+                <i class="fas fa-print"></i> Imprimir Certificado
+            </button>
+            
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                <i class="fas fa-home"></i> Voltar ao Dashboard
+            </a>
+        </div>
+    </div>
+</body>
+</html>
